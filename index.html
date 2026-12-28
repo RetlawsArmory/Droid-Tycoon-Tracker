@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Droid credit tracker</title>
+<meta name="claude:search" content="A phone-friendly tracker for a droid tycoon game. Add your placed droids and tiers to see credits per second, minute and hour, or time your real income. A second view adds up Nova Crystals for each rebirth from 20 to 55, with the Super Rebirth payout and a run log. Bold teal and plum panels. Also an idle game income calculator and prestige planner.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101616);--ink:light-dark(#132022,#eaf1f0);--dim:light-dark(#526164,#a3b3b3);--line:light-dark(#d3dcdb,#304040);--soft:light-dark(#edf3f1,#1b2626);--field:#0e4a4d;--acc:#ff8a3d;--key:light-dark(#0e4a4d,#8fd6d2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-v=nova]{--field:#561a4b;--acc:#ff9ad5;--key:light-dark(#7b256b,#f3a6da)}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Chakra Petch",Barlow,sans-serif;line-height:1.1;margin:0}
+h2{font-size:24px}p{margin:0;max-width:66ch}.dim{color:var(--dim);font-size:15px}
+.w{max-width:960px;margin:auto;padding-inline:16px}
+section{padding-block:28px;border-top:1px solid var(--line)}section>*+*{margin-top:14px}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+input,select,button{font:inherit;font-size:16px;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 10px;width:100%}
+input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--key);flex:none;margin:0}
+button{cursor:pointer;font-weight:600;width:auto;padding-inline:16px}.go{background:var(--acc);color:#1b1208;border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.f{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;align-items:end}.wide{grid-column:1/-1}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;font-weight:500}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body data-v="credits">
+<style>
+header{background:var(--field);color:#fff;padding-block:18px 26px}
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-block:14px 22px}
+nav a{color:#fff;text-decoration:none;text-align:center;padding:11px;border-radius:6px;background:#0003;font-weight:600}
+nav a[aria-current=page]{background:#fff;color:#152022}
+header h1{font-size:24px}.big{font-size:clamp(50px,15vw,96px);font-weight:700}.big small{font-size:.3em;margin-left:.3em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;border-top:1px solid #fff5;padding-top:14px}
+.two .num{font-size:clamp(25px,7vw,40px);font-weight:700;color:var(--acc)}
+header p{margin-top:12px}#sv{font-size:14px;min-height:21px;margin-top:10px}
+</style>
+<header><div class="w"><h1>Droid credit tracker</h1>
+<nav aria-label="Views"><a href="#credits">Credits</a><a href="#nova">Nova Crystals</a><a href="#shop">Nova Shop</a><a href="#rebirth">Super Rebirth</a></nav>
+<div class="cr"><div class="num big"><span id="ps">0</span><small>per second</small></div>
+<div class="two"><div><div class="num" id="pm">0</div>per minute</div><div><div class="num" id="ph">0</div>per hour</div></div><p id="src"></p></div>
+<div class="nv"><div class="num big"><span id="nt">0</span><small>crystals</small></div>
+<div class="two"><div><div class="num" id="na">0</div>from rebirths</div><div><div class="num" id="nb">0</div>Super Rebirth payout</div></div><p id="nsrc"></p></div>
+<div class="sh"><div class="num" id="nx" style="font-size:32px"></div><p id="nl"></p></div>
+<div class="rb"><div class="num" id="rn" style="font-size:32px"></div><p id="rc"></p></div>
+<div id="sv" role="status">Loading your saved tracker…</div></div></header>
+<style>
+body[data-v=credits] :is(.nv,.sh,.rb),body[data-v=nova] :is(.cr,.sh,.rb),body[data-v=shop] :is(.cr,.nv,.rb),body[data-v=rebirth] :is(.cr,.nv,.sh){display:none}
+.li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.li b{font-size:17px}.li .num{font-size:20px;font-weight:700;color:var(--key);text-align:right}
+.ctl{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctl button{padding-inline:12px;min-width:44px}.ctl select{width:auto;flex:1 1 105px}.ctl .q{min-width:24px;text-align:center;font-weight:600}
+.empty{background:var(--soft);padding:20px;border-radius:6px}
+</style>
+<main id="m" class="w" inert>
+<div class="cr">
+<section><h2>Your placed droids</h2><div id="list"></div>
+<form id="add" class="f"><label class="wide">Droid<select id="d"></select></label>
+<label>Area<select id="ar"><option value="0">Worker</option><option value="1">Battle</option><option value="2">Astromech</option></select></label><label id="psl" hidden>Protocol slot<select id="sl"><option value="pc">Credits</option><option value="pr">Crafting reduction</option></select></label><label class="cu" hidden>Name<input id="cn" maxlength="40"></label><label class="cu" hidden>Credits per second<input id="cp" placeholder="e.g. 316.8K" autocapitalize="off"></label>
+<label id="tl">Tier<select id="t"></select></label><label id="pl" hidden>Share of base income<select id="pc"><option value="15">15%</option><option value="25">25%</option></select></label>
+<label>How many<input id="q" type="number" min="1" max="99" value="1" inputmode="numeric"></label>
+<label class="ck wide"><input id="mt" type="checkbox">In its matching slot (+10%)</label><button class="go wide">Add droid</button><p id="ae" class="wide" role="alert"></p></form></section>
+<section><h2>Your credit multiplier</h2><p class="dim">Your rebirth level and Super Rebirth bonus are counted for you (rebirths above 40 use the level 40 bonus). Under other bonuses, put collection bonuses and other Protocol droid boosts as one number: 1.25 means 25% more. Leave out the ×3 from C-3PO or Scourge Prime in a credit station: put them in a credits protocol slot instead. If you don't know it, time your income below and let that set it.</p>
+<div class="f"><label>Your rebirth level<select id="rv"></select></label><label>Permanent Super Rebirth credit bonus (%)<input id="sr" inputmode="decimal" placeholder="e.g. 158"></label></div><p id="xp"></p><label>Other bonuses: multiply by<input id="mu" inputmode="decimal"></label><label>Hive Mind: multiply Scourge droids by<input id="hm" inputmode="decimal"></label><p class="dim">2 means the bonus doubles what a Scourge droid makes. The bonus grows with your Hive Mind level, so for your own number divide the purple bonus on a Scourge droid’s card by its normal rate, then add 1.</p></section>
+<section><h2>Time your real income</h2><p class="dim">This is the most accurate number. Enter your credits, press Start, then play without buying or selling anything. Five minutes or more works best.</p>
+<div class="f"><label>Credits at start<input id="c0" placeholder="e.g. 1.25B" autocapitalize="off"></label><label id="el" hidden>Credits at stop<input id="c1" placeholder="e.g. 1.61B" autocapitalize="off"></label></div>
+<div class="num" id="ck" style="font-size:36px" hidden>0:00</div>
+<div class="row"><button class="go" id="tb">Start</button><button id="tx" hidden>Cancel</button></div><p id="te" role="alert"></p><div id="reads"></div></section>
+<section><h2>Time to reach a goal</h2><div class="f"><label>Credits you have<input id="gh" placeholder="0" autocapitalize="off"></label><label>Credits you need<input id="gn" placeholder="e.g. 5T" autocapitalize="off"></label></div><p id="gt" class="num" style="font-size:24px"></p></section>
+</div>
+<style>
+.lv{display:grid;grid-template-columns:62px minmax(0,1fr) 62px 62px;gap:8px;align-items:center;min-height:30px;font-size:15px;font-variant-numeric:tabular-nums}
+.lv>:nth-child(n+3){text-align:right}.lv i{display:block;height:18px;background:var(--key);border-radius:0 3px 3px 0}.lv input{text-align:right;padding:6px;min-height:44px}.hd{font-size:13px;color:var(--dim);line-height:1.2}
+.av{display:flex;flex-wrap:wrap;gap:8px 28px}.av .num{font-size:28px;color:var(--key);font-weight:700}
+</style>
+<div class="nv">
+<section><h2>Plan a run</h2><div class="f"><label>Your level now<select id="a"></select></label><label>Super Rebirth at<select id="b"></select></label></div>
+<label class="ck"><input id="inc" type="checkbox">Include the Super Rebirth payout</label>
+<div id="bars"></div><button id="ed">Edit crystal amounts</button> <button id="rs" hidden>Reset amounts</button>
+<p class="dim">Crystal amounts match the v1.43.2 path charts. Edit any amount that doesn't match what the game pays you.</p></section>
+<section><h2>Your runs</h2><div class="av" id="avg"></div><div id="runs"></div>
+<form id="ra" class="f"><label>Super Rebirthed at<select id="rl"></select></label><label>Hours<input id="rh" type="number" min="0" step="any" inputmode="decimal" placeholder="0"></label><label>Minutes<input id="rm" type="number" min="0" max="59" inputmode="numeric" placeholder="0"></label><label>Other crystals<input id="rx" type="number" min="0" inputmode="numeric" placeholder="0"></label><button class="go wide">Save run</button></form>
+<p class="dim">Saved runs count every rebirth payout, including the 5 for reaching level 20, plus the Super Rebirth payout. Use “Other crystals” for Nova Crates, missions and quests.</p></section>
+<section><h2>Runs to a goal</h2><label>Crystals you still need<input id="ng" inputmode="numeric" placeholder="e.g. 20000"></label><p id="nr" class="num" style="font-size:24px"></p></section>
+</div>
+<div class="sh"><section><h2>Suggested path</h2><p class="dim">Work from the top down and tick what you own. This order favours more crystals first, then base income. Combat and mining upgrades are left out. Prices come from community guides, so check the shop.</p><label>Your Credits upgrade level<select id="cl"></select></label><div id="path"></div></section></div>
+<div class="rb"><section><h2>Your Super Rebirth run</h2><div class="f"><label>Path<select id="sp"></select></label></div><p class="dim">Your level is the same one used on the Credits tab.</p><div id="rd"></div><div class="row"><button class="go" id="done">Rebirth done</button><button id="back">Go back one</button><button id="newrun">I Super Rebirthed</button></div><p id="rr"></p></section></div>
+<section class="dim"><p>Droid rates and crystal amounts come from community guides checked against game version 1.43 (December 2026), not from the game’s makers. Lower tiers are worked out from each droid’s Kyber rate. Scourge droids include a Hive Mind bonus you can adjust. Scourge Prime’s Hive Mind bonus for other droids isn’t counted. This is an unofficial fan tool and doesn’t connect to your game account.</p></section>
+</main>
+<style>#un{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:#132022;color:#fff;border:1px solid #fff5;border-radius:6px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}#un button{background:var(--acc);color:#1b1208}</style>
+<div id="un" role="status" hidden><span id="ut"></span><button id="ub">Undo</button></div>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+// name:base credits per second, by rarity then role
+const RAW={Common:{Worker:'ION Probe:16,Gonk:4,Mouse:2,Pit:2',Astromech:'Quad Sentry:17,R8:4,CB:3,R3:3,R5:3',Battle:'LFT-3R:18,Imperial Probe:6,B1 Battle:5,ID10:4,DRK-1 Probe:3'},
+Rare:{Worker:'WHL-EX:72,EG-58:70,B-U4D:58,Senate Hovercam:46,ARG:42,ROLL-R:31,Bal-Core:23,BDX Explorer:15',Astromech:'ZRO-TEC:72,R9:54,R4:50,A-LT:36,2BB:17',Battle:'BTL-R:72,B1 Security:66,HOV-R:62,VECT-Arm:27,NAV-EX:18',Protocol:'SA-5:14'},
+Epic:{Worker:'N-UL:1080,STRD-3:1000,Gunrunner:660,AMP Walker:570,SEN-TRI:510,KT:450,Opti-Pod:390,EGL:300,LO:240,Groundmech:120',Astromech:'SCRP-R:1080,BI-Bit:960,MPH:690,R2:480,TRAK-R:330,R6:300,Util-Tec:210,ORB-Walker:180,BB:150',Battle:'OPT-AR:1080,ARM-CORE:1035,B1 Heavy:600,Strike-Orb:540,LNG-Shot:450,B2 Super:420,B2 Heavy:360,Haul-R:270',Protocol:'LOM:105'},
+Legendary:{Worker:'FUS-3:2400,RO-TOR:2250,Mono-WLKR:1500,PLNK:1400,JO9-4MN:1300,Mecha-Droid:1244,Proto-Roller:972',Astromech:'QIK-BIT:2400,HV-EE:2250,R7:1500,BB9:1300',Battle:'ORB-XL:2400,TOR-Q:2160,Opti-STRK:1500,B2-RP:1304,Cyclo-Grav:1260',Protocol:'PZ:900'},
+Mythic:{Worker:'RIV-3T:12600,LOW-MO:11700,LUG-G:11400,Loadlifter:7200,LEP:6500,RIC-1200:5800,RIC:5100,Snow Mouse:4400',Astromech:'AXI-POD:12000,MO-TRO:11700,SKM-MR:11100,MO-TRAK:7200,TRI-TEK:6500,ECG:6200,DRFT-R:5800,CYCLENS:4400',Battle:'AX-L:12000,X-ONK:12000,SRV-O:11400,KX:7200,IG:5800',Protocol:'KL-NK:7000,TDA:4000'}};
+const ICON='B2-EMO,D-O,DJ R-3X,BB-8,Boss B9,CB-23,Chopper,R2-D2,B1 Mercenary,IG-11 Marshal,Mister Bones,WG-22,C-3PO,Scourge Prime'.split(',');
+const TIER=['Default','Gold','Diamond','Rainbow','Beskar','Galactic','Stellar','Kyber (not activated)','Scourge','Green Kyber','Blue Kyber','Purple Kyber','Yellow Kyber','Red Kyber'],ORD=[0,1,2,3,4,5,6,7,9,10,11,12,13,8],KY=[3,3.25,3.6,4.2,4.8];
+const lo=[1,2,4,8,12,24,32,35.2,28.8],MUL={Common:lo,Rare:lo,Epic:[1,2,4,8,34,52,80,88,72],Legendary:[1,2,4,8,24,60,150,165,135],Mythic:[1,2,4,8,16,44,125,137.5,112.5]};
+const DB={};let opts='<option value="">Choose a droid</option>';
+for(const r of ['Mythic','Legendary','Epic','Rare','Common'])for(const c in RAW[r])opts+=`<optgroup label="${r} ${c}">`+RAW[r][c].split(',').map(x=>{const[n,b]=x.split(':');DB[n]={r,c,b:+b};return`<option>${n}</option>`}).join('')+'</optgroup>';
+opts+='<optgroup label="Iconic">'+ICON.map(n=>`<option value="i:${n}">${n}</option>`).join('')+'</optgroup><optgroup label="Not listed"><option value="x">Another droid (enter its rate)</option></optgroup>';
+$('d').innerHTML=opts;const tops=ORD.map(i=>`<option value="${i}">${TIER[i]}</option>`).join('');$('t').innerHTML=tops;
+const STEP={};[5,10,15,20,25,40,50,60,70,80,120,140,160,180,200,300,300,300,300,300,300,350,350,350,350,400,400,400,400,450,500,500,500,550,550,600].forEach((v,i)=>STEP[20+i]=v);
+const pay=n=>{let p=11;for(let k=13;k<=n;k++)p+=k-8;return p};
+const lv=(a,b)=>{let s='';for(let i=a;i<=b;i++)s+=`<option value="${i}">Rebirth ${i}</option>`;return s};
+$('rv').innerHTML=Array.from({length:56},(x,i)=>`<option value="${i}">${i?'Rebirth '+i:'No rebirths'}</option>`).join('');
+$('a').innerHTML=lv(19,54);$('b').innerHTML=lv(20,55);$('rl').innerHTML=lv(12,55);$('rl').value=55;
+const SU=['','K','M','B','T','Qa','Qi','Sx','Sp'];
+const fmt=n=>{if(!isFinite(n))return'0';let i=0;while(Math.abs(n)>=999.995&&i<8){n/=1000;i++}return(i?n.toFixed(2).replace(/\.?0+$/,''):String(Math.round(n*10)/10))+SU[i]};
+const parse=s=>{const m=/^\s*\+?([\d,]*\.?\d+|[\d,]+\.?)\s*(k|m|b|t|qa|q|qi|sx|sp)?\s*$/i.exec(s);if(!m)return NaN;const u=(m[2]||'').toLowerCase();return parseFloat(m[1].replace(/,/g,''))*1000**Math.max(0,['','k','m','b','t','qa','qi','sx','sp'].indexOf(u==='q'?'qa':u))};
+const int=n=>Math.round(n).toLocaleString('en-US');
+const dur=s=>{if(s<60)return Math.ceil(s)+' seconds';const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.round(s%3600/60);return d>999?'More than 999 days':[d&&d+' d',h&&h+' h',m&&m+' min'].filter(Boolean).join(' ')};
+const base=()=>({t:0,droids:[],mult:'1',rv:0,sr:'',hm:'2',reads:[],tm:null,have:'',need:'',from:20,to:55,inc:true,steps:{},runs:[],ng:''});
+let S=base(),edit=false,ref=null,tok=0,busy=false,again=false;
+try{const l=JSON.parse(localStorage.getItem('droid-tracker')||'null');if(l)S={...base(),...l}}catch{}
+const hd=window.claude?.hot?.data;if(hd&&hd.t>=S.t)S={...base(),...hd};window.claude?.hot?.snapshot?.(()=>S);
+const say=x=>$('sv').textContent=x;
+const push=async()=>{if(!ref)return;if(busy){again=true;return}busy=true;try{await ref.set(JSON.parse(JSON.stringify(S)));say('Saved')}catch{say('Couldn’t save online. Kept on this device.')}busy=false;if(again){again=false;push()}};
+const save=()=>{S.t=Date.now();try{localStorage.setItem('droid-tracker',JSON.stringify(S))}catch{}if(ref){clearTimeout(tok);tok=setTimeout(push,700)}};
+const raw=d=>d.k==='x'?+d.b||0:(DB[d.n]?DB[d.n].b*(d.t>8?MUL[DB[d.n].r][7]*KY[d.t-9]:MUL[DB[d.n].r][d.t]):0);
+const hive=()=>{const m=parse(S.hm);return m>0?m:2};
+const calc=()=>{const reg=S.droids.filter(d=>d.k!=='i').reduce((s,d)=>s+raw(d)*d.q,0);
+ const each=S.droids.map(d=>(d.k==='i'?Math.max(50,reg*d.p/100):raw(d)*(!d.k&&d.t===8?hive():1))*(d.m?1.1:1)*d.q*boost(ar(d)));return{each,sum:each.reduce((a,b)=>a+b,0)}};
+const AREA=['Worker','Battle','Astromech'],CAP=[11,11,9],TRIPLE=d=>d.n==='C-3PO'||d.n==='Scourge Prime';
+const isP=d=>TRIPLE(d)||(!d.k&&DB[d.n]?.c==='Protocol');
+const ar=d=>d.ar??Math.max(0,AREA.indexOf(DB[d.n]?.c)),sl=d=>isP(d)?d.sl||'pc':'m';
+const used=(a,s,skip)=>S.droids.reduce((t,d)=>t+(d!==skip&&ar(d)===a&&sl(d)===s?d.q:0),0),room=(a,s,skip)=>(s==='m'?CAP[a]:1)-used(a,s,skip);
+const boost=a=>S.droids.some(d=>TRIPLE(d)&&ar(d)===a&&sl(d)==='pc')?3:1;
+const note=t=>$('ae').textContent=t;
+const RC=[0,45,45,50,50,55,55,60,60,65,65,65,70,70,75,75,75,80,80,80,85,85,90,95,100,110,120,130,150,175,200,220,240,260,280,300,320,340,360,380,400];
+const XP=n=>{let x=0;for(let i=1;i<=Math.min(n,40);i++)x+=i<=20?(i%2?0:50):i<=23?50:i<=27?100:i<=34?200:i===36?250:0;return x};
+const sr=()=>{const v=parse(String(S.sr).replace('%',''));return v>0?v:0};
+const auto=()=>(1+RC[Math.min(+S.rv||0,40)]/100)*(1+sr()/100)*(1+.2*(+S.cl||0));
+const mult=()=>{const m=parse(S.mult);return(m>0?m:1)*auto()};
+const rate=()=>S.droids.length?calc().sum*mult():S.reads[0]?.r||0;
+const top=()=>{$('xp').textContent=`XP bonus: +${int(XP(+S.rv||0))}% from this run’s rebirths, +${int(sr()*5)}% from Super Rebirths.`;const r=rate(),l=S.reads[0];$('ps').textContent=fmt(r);$('pm').textContent=fmt(r*60);$('ph').textContent=fmt(r*3600);
+ $('src').textContent=S.droids.length?`Estimated from ${S.droids.reduce((a,d)=>a+d.q,0)} droids at ${fmt(mult())}× multiplier.`+(l?` Last timed: ${fmt(l.r)} per second.`:''):l?'From your last timed reading.':'Add your droids or time your income to fill this in.';
+ const n=parse(S.need),h=parse(S.have||'0')||0;$('gt').textContent=n>0?(h>=n?'You already have enough.':r>0?dur((n-h)/r):'Add droids or time your income first.'):''};
+const list=()=>{const c=calc(),m=mult();const row=(d,i)=>{const o=DB[d.n];return`<div class="li" data-i="${i}"><div><b>${esc(d.n)}</b><div class="dim">${d.k==='i'?'Iconic, '+(+d.p)+'% of base income':d.k==='x'?'Your own rate':o?o.r+' '+o.c:''}${d.m?', matching slot':''}</div></div><div class="num">${fmt(c.each[i]*m)}/s</div><div class="ctl"><button data-a="-" aria-label="One fewer ${esc(d.n)}">−</button><span class="q">${+d.q}</span><button data-a="+" aria-label="One more ${esc(d.n)}">+</button>${d.k?'':`<select data-a="t" id="t${i}" aria-label="Tier of ${esc(d.n)}">${ORD.map(j=>`<option value="${j}"${j==d.t?' selected':''}>${TIER[j]}</option>`).join('')}</select>`}<button data-a="m" aria-pressed="${!!d.m}">${d.m?'Slot +10%':'No slot bonus'}</button><select data-a="p" aria-label="Place for ${esc(d.n)}">${AREA.flatMap((n,a)=>(isP(d)?[['pc',' credits slot'],['pr',' crafting slot']]:[['m',' area']]).map(([s,x])=>`<option value="${a}:${s}"${a===ar(d)&&s===sl(d)?' selected':''}>${n}${x}</option>`)).join('')}</select><button data-a="x">Remove</button></div></div>`};const sec=(a,s,label,cap)=>{const h=S.droids.map((d,i)=>ar(d)===a&&sl(d)===s?row(d,i):'').join('');return`<p class="dim" style="margin-top:10px">${label}: ${used(a,s)} of ${cap} filled</p>${h}`};$('list').innerHTML=AREA.map((n,a)=>{const t=S.droids.reduce((x,d,i)=>x+(ar(d)===a?c.each[i]:0),0);return`<h2 style="margin-top:24px">${n} area</h2><p><b>${fmt(t*m)}/s</b>${boost(a)>1?' including ×3':''}</p>`+sec(a,'m',n+' slots',CAP[a])+sec(a,'pc','Protocol slot, credits',1)+sec(a,'pr','Protocol slot, crafting reduction',1)}).join('')};
+const val=i=>+(S.steps[i]??STEP[i]);
+const steps=(a,b)=>{let s=0;for(let i=Math.max(20,a);i<=b;i++)s+=val(i);return s};
+const ntop=()=>{const a=steps(S.from+1,S.to),b=S.inc?pay(S.to):0;$('nt').textContent=int(a+b);$('na').textContent=int(a);$('nb').textContent=int(b);
+ $('nsrc').textContent=`From level ${S.from} to ${S.to}, ${S.inc?'then Super Rebirth at '+S.to:'without the Super Rebirth payout'}.`;
+ const g=parse(S.ng);$('nr').textContent=g>0&&a+b>0?`${int(Math.ceil(g/(a+b)))} runs like this one`:''};
+const bars=()=>{let mx=1,h='<div class="lv hd"><span>Level</span><span>Crystals for that rebirth</span><span></span><span>Total so far</span></div>',s=0;for(let i=20;i<=55;i++)mx=Math.max(mx,val(i));
+ for(let i=S.from+1;i<=S.to;i++){s+=val(i);h+=`<div class="lv"><b>${i-1} → ${i}</b><span><i style="width:${val(i)/mx*100}%"></i></span><span>${edit?`<input id="s${i}" data-s="${i}" inputmode="numeric" aria-label="Crystals for rebirth ${i-1} to ${i}" value="${val(i)}">`:int(val(i))}</span><span class="dim" id="r${i}">${int(s)}</span></div>`}
+ $('bars').innerHTML=h;$('ed').textContent=edit?'Done editing':'Edit crystal amounts';$('rs').hidden=!Object.keys(S.steps).length};
+const runs=()=>{const n=S.runs.length,c=S.runs.reduce((a,r)=>a+r.c,0),tr=S.runs.filter(r=>r.h>0),h=tr.reduce((a,r)=>a+r.h,0),tc=tr.reduce((a,r)=>a+r.c,0);
+ $('avg').innerHTML=n?`<div><div class="num">${int(c)}</div>total crystals</div><div><div class="num">${int(c/n)}</div>average per run</div>${h?`<div><div class="num">${int(tc/h)}</div>per hour</div>`:''}`:'<div class="empty"><b>No runs saved.</b><br>Save one after each Super Rebirth to see which stopping level pays best per hour.</div>';
+ $('runs').innerHTML=S.runs.map((r,i)=>`<div class="li"><div><b>Rebirth ${+r.l}</b><div class="dim">${new Date(r.d).toLocaleDateString()}${r.h?', '+dur(r.h*3600)+', '+int(r.c/r.h)+' per hour':''}</div></div><div class="num">${int(r.c)}</div><div class="ctl"><button data-r="${i}">Remove</button></div></div>`).join('')};
+const reads=()=>{$('reads').innerHTML=S.reads.map((r,i)=>`<div class="li"><div><b>${fmt(r.r)}/s</b><div class="dim">${fmt(r.r*60)} per minute, ${fmt(r.r*3600)} per hour<br>${new Date(r.d).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})}</div></div><div class="ctl">${i==0&&S.droids.length?'<button id="mm">Set my multiplier from this</button>':''}<button data-d="${i}">Remove</button></div></div>`).join('')};
+const clock=()=>{const T=S.tm,on=!!T;$('ck').hidden=$('tx').hidden=!on;$('el').hidden=!(T&&T.e);$('c0').disabled=on;$('tb').textContent=!on?'Start':T.e?'Save reading':'Stop';if(on){const s=Math.floor(((T.e||Date.now())-T.s)/1000);$('ck').textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}};
+const PATH=[['daily','Daily Crystals',30,'Daily quests pay crystals'],['double','Double Daily Quests',75,'Twice the daily quests'],['alert','Rebirth Droid Alert',10,'Flags droids you need'],['scrap1','Blueprint Scrap level 1',1,'Unlocks Scrap Value'],['value','Scrap Value level 1',25,'More passive income'],['collect','Collect All, all 3 levels',128,'Less running around'],['c1','Credits levels 1 to 5',0,'Takes the bonus to +100%',1,5],['c2','Credits levels 6 to 10',0,'Takes the bonus to +200%',6,10],['comp','Companion Slot',250,'Buy once your income supports it'],['chip','Upgrade Chip Station level 1',120,'Workshop upgrade'],['fuse','Fusion Tank, both levels',600,'Two more fusion tanks'],['c3','Credits levels 11 to 20',0,'Takes the bonus to +400%',11,20],['huy','Huyang Hologram',1500,'Activate Kyber droids at your base'],['c4','Credits levels 21 to 30',0,'Takes the bonus to +600%',21,30]];
+const left=p=>{if(!p[4])return S.own?.[p[0]]?0:p[2];let c=0;for(let n=Math.max(p[4],(+S.cl||0)+1);n<=p[5];n++)c+=4*n-2;return c};
+const shop=()=>{$('cl').value=+S.cl||0;const nx=PATH.find(left);$('nx').textContent=nx?'Next: '+nx[1]:'Path complete';$('nl').textContent=nx?`${int(left(nx))} crystals. ${int(PATH.reduce((a,p)=>a+left(p),0))} left on the whole path.`:'';$('path').innerHTML=PATH.map((p,i)=>`<div class="li"><label class="ck"><input type="checkbox" id="p${i}" data-p="${i}"${left(p)?'':' checked'}><span><b>${i+1}. ${p[1]}</b><br><span class="dim">${p[3]}</span></span></label><div class="num">${left(p)?int(left(p)):'Owned'}</div></div>`).join('')};
+$('cl').innerHTML=Array.from({length:31},(x,i)=>`<option value="${i}">Level ${i}</option>`).join('');
+$('cl').onchange=e=>{S.cl=+e.target.value;save();all()};
+$('path').onchange=e=>{const p=PATH[+e.target.dataset.p];if(p[4])S.cl=e.target.checked?Math.max(+S.cl||0,p[5]):p[4]-1;else S.own={...S.own,[p[0]]:e.target.checked};save();all();$(e.target.id).focus()};
+const COST='10K 150K 975K 2.95M 5.35M 9.85M 14.5M 36M 89M 220M 550M 1.36B 3.4B 8.45B 21B 52B 130B 325B 810B 2T 3T 4.5T 6T 9T 13.5T 21T 32T 45T 68T 100T 150T 230T 345T 520T 778T 1.2Q 2.5Q 4.5Q 8Q 15Q 25Q 42Q 70Q 115Q 190Q 310Q 500Q 800Q 1.3Qt 2.1Qt 3.5Qt 5.8Qt 9.5Qt 15.5Qt 26Qt'.split(' ');
+const TN={b:'Base',g:'Gold',d:'Diamond',r:'Rainbow',k:'Beskar',c:'Galactic',s:'Stellar',G:'Green Kyber',B:'Blue Kyber',P:'Purple Kyber',Y:'Yellow Kyber',R:'Red Kyber'};
+const PATHS=[
+'bPIT,bDRK-1 PROBE,bCB;bBAL-CORE,bBDX EXPLORER,b2BB;bB-U4D,bA-LT,gR9;gARG,gB1 SECURITY,bGROUNDMECH;gB-U4D,gHOV-R,dR9;dARG,dA-LT,gGROUNDMECH;dB-U4D,dB1 SECURITY,gBB;dHOV-R,gLO,gUTIL-TEC;gR6,gTRAK-R,rGROUNDMECH;gSTRIKE-ORB,rLO,rHAUL-R;rAMP WALKER,rB1 HEAVY,bBB9;bMONO-WLKR,bMECHA-DROID,gPROTO-ROLLER;bB2-RP,bCYCLO-GRAV,bR7;bOPTI-STRK,gMECHA-DROID,gMONO-WLKR;gB2-RP,gR7,gBB9;gOPTI-STRK,dPROTO-ROLLER,dMONO-WLKR;dMECHA-DROID,dCYCLO-GRAV,dB2-RP;dR7,dBB9,rMONO-WLKR;rPROTO-ROLLER,rCYCLO-GRAV,rB2-RP;rMECHA-DROID,rOPTI-STRK,rR7;kGROUNDMECH,kORB-WALKER,kBB;kAMP WALKER,kB1 HEAVY,kPROTO-ROLLER;kMONO-WLKR,kOPTI-STRK,kR7;kCYCLO-GRAV,kBB9,bMO-TRAK;kB2-RP,bIG,gDRFT-R;gCYCLENS,dLOADLIFTER,rRIC-1200;dKX,rTRI-TEK,kSNOW MOUSE;cPROTO-ROLLER,rMO-TRAK,kDRFT-R;cMECHA-DROID,cMONO-WLKR,kIG;cB2-RP,kCYCLENS,cLOADLIFTER;sSEN-TRI,kPROTO-ROLLER,kKX;cOPTI-POD,cORB-WALKER,kRIC;sB1 HEAVY,cCYCLO-GRAV,cDRFT-R;sGROUNDMECH,sBB,cCYCLENS;sBB9,sSNOW MOUSE,sIG;GBDX EXPLORER,GA-LT,G2BB;GGROUNDMECH,GB1 HEAVY,GBB;GR6,GR2,GBB9;GPROTO-ROLLER,GR7,GIG;GSNOW MOUSE,GCYCLENS,GDRFT-R;cSEN-TRI,sSKM-MR,GTDA;GLNG-SHOT,sHV-EE,GPLNK;sARM-CORE,GGUNRUNNER,BECG;BEGL,GFUS-3,BLEP;BB2 HEAVY,PHAUL-R,sSRV-O;PMPH,GRO-TOR,BPZ;BBI-BIT,PSTRIKE-ORB,PTRI-TEK;BSTRD-3,PUTIL-TEC,YSEN-TRI;PB2 SUPER,POPT-AR,YTRAK-R;PN-UL,YJO9-4MN,YRIC-1200;PKT,YOPTI-POD,YKL-NK;YORB-WALKER,YLO,YRIV-3T;YAMP WALKER,YLUG-G,RLOADLIFTER;ROPTI-STRK,YX-ONK,YMO-TRAK;YAX-L,RRIC,RKX',
+'bGONK,bMOUSE,bID10;bSENATE,bROLL-R,bNAV-EX;bVECT-ARM,bR4,gBDX EXPLORER;gBAL-CORE,g2BB,bORB-WALKER;gNAV-EX,gVECT-ARM,gR4;dBAL-CORE,d2BB,bGUNRUNNER;dBDX EXPLORER,dROLL-R,gR2;dR4,gGUNRUNNER,gB2 SUPER;rNAV-EX,gAMP WALKER,gSTRIKE-ORB;rVECT-ARM,dB2 SUPER,dR2;rBAL-CORE,dB2 HEAVY,dSTRIKE-ORB;rR2,rORB-WALKER,bBB9;rB2 SUPER,bPROTO-ROLLER,bMECHA-DROID;rB2 HEAVY,bB2-RP,gR7;rSTRIKE-ORB,gPROTO-ROLLER,gBB9;rAMP WALKER,gMECHA-DROID,dB2-RP;rOPTI-POD,gMONO-WLKR,dR7;rUTIL-TEC,dPROTO-ROLLER,dBB9;dMECHA-DROID,rB2-RP,rR7;rMONO-WLKR,rCYCLO-GRAV,rOPTI-STRK;kLO,kHAUL-R,kR6;kSEN-TRI,kSTRIKE-ORB,kPROTO-ROLLER;kB2-RP,kCYCLO-GRAV,kBB9;kB2-RP,kOPTI-STRK,bSNOW MOUSE;kMONO-WLKR,bRIC-1200,gTRI-TEK;gKX,dDRFT-R,rIG;dLEP,rLOADLIFTER,kMO-TRAK;cMECHA-DROID,rSNOW MOUSE,kTRI-TEK;cCYCLO-GRAV,cR7,kRIC;cOPTI-STRK,kKX,cDRFT-R;sB2 SUPER,kB2-RP,kLOADLIFTER;cGUNRUNNER,cB1 HEAVY,kLEP;sR2,cOPTI-STRK,cKX;sLO,sR6,cRIC;sR7,sCYCLENS,sDRFT-R;GB1 SECURITY,GR9,GR4;GLO,GORB-WALKER,GTRAK-R;GB2 HEAVY,GB2 SUPER,GB2-RP;GMECHA-DROID,GCYCLO-GRAV,GKX;GLEP,GLOADLIFTER,GRIC;sLNG-SHOT,GLOM,cX-ONK;GEGL,sQIK-BIT,GJO9-4MN;sOPT-AR,GBB,BLNG-SHOT;GBI-BIT,BKT,BSEN-TRI;BPLNK,sLOW-MO,PCYCLENS;BHAUL-R,GKL-NK,PECG;BN-UL,PRIC-1200,PMO-TRAK;PGROUNDMECH,BAX-L,YIG;POPTI-POD,PSTRD-3,YB1 HEAVY;YMPH,YUTIL-TEC,PRO-TOR;PR6,YSCRP-R,YAMP WALKER;YARM-CORE,YGUNRUNNER,YSNOW MOUSE;YORB-XL,RMONO-WLKR,YDRFT-R;YSTRIKE-ORB,RR2,YFUS-3;RPZ,YRIV-3T,RTRI-TEK',
+'bGONK,bPIT,bMOUSE;bR3,bSENATE,b2BB;bR5,bR8,bR4;gB1 BATTLE,gB1 SECURITY,gR9;gR3,gSENATE,g2BB;dR5,dBDX EXPLORER,dR4;dB1 BATTLE,dR8,dR9;rR3,rB1 SECURITY,r2BB;rR5,rBDX EXPLORER,rR4;rSENATE,bGROUNDMECH,bTRAK-R;bB2 SUPER,bB2 HEAVY,bUTIL-TEC;rBAL-CORE,gGROUNDMECH,gTRAK-R;rB2 SUPER,bPROTO-ROLLER,bMECHA-DROID;rB2 HEAVY,bB2-RP,gR7;rSTRIKE-ORB,gPROTO-ROLLER,gBB9;rAMP WALKER,gMECHA-DROID,dB2-RP;rOPTI-POD,gMONO-WLKR,dR7;rUTIL-TEC,dPROTO-ROLLER,dBB9;dMECHA-DROID,rB2-RP,rR7;rMONO-WLKR,rCYCLO-GRAV,rOPTI-STRK;kOPTI-POD,kB2 SUPER,kR2;kGUNRUNNER,kLNG-SHOT,kB2-RP;kMECHA-DROID,kMONO-WLKR,kCYCLO-GRAV;kB2-RP,kBB9,bRIC;kPROTO-ROLLER,bLOADLIFTER,gMO-TRAK;gLEP,dTRI-TEK,rSNOW MOUSE;dRIC-1200,rIG,kDRFT-R;cBB9,rRIC,kMO-TRAK;cMECHA-DROID,cOPTI-STRK,kIG;cR7,kLEP,cDRFT-R;sB2 HEAVY,kMECHA-DROID,kRIC-1200;cGROUNDMECH,cBB,kMO-TRAK;sTRAK-R,cMONO-WLKR,cLOADLIFTER;sB2 SUPER,sORB-WALKER,cLEP;sPROTO-ROLLER,sRIC,sKX;GB-U4D,GSENATE,GARG;GAMP WALKER,GSTRIKE-ORB,GUTIL-TEC;GLNG-SHOT,GHAUL-R,GOPTI-STRK;GMONO-WLKR,GBB9,GRIC-1200;GIG,GTRI-TEK,GMO-TRAK;sSEN-TRI,cAXI-POD,GTDA;sSTRD-3,GLO,GR6;sSCRP-R,GB1 HEAVY,BJO9-4MN;BOPTI-POD,BMPH,GSRV-O;BEGL,PGUNRUNNER,sFUS-3;BKT,PR2,GORB-XL;BRIV-3T,PSNOW MOUSE,PCYCLENS;PPLNK,YPZ,BMO-TRO;PORB-WALKER,PLOW-MO,YECG;YBB,PHV-EE,YKX;PSEN-TRI,YCYCLO-GRAV,YKL-NK;YN-UL,YRIC,YLEP;YOPT-AR,RTRAK-R,YB2 HEAVY;YGROUNDMECH,RB2 SUPER,YRO-TOR;YQIK-BIT,RLOADLIFTER,RDRFT-R',
+'bPIT,bDRK-1 PROBE,bID10;bR3,bSENATE,b2BB;gR8,gR5,bR4;gB1 BATTLE,gB1 SECURITY,gR9;gR3,gSENATE,g2BB;dR5,dBDX EXPLORER,dR4;dB1 BATTLE,dR8,dR9;rR3,rB1 SECURITY,r2BB;rR5,rBDX EXPLORER,rR4;rSENATE,bGROUNDMECH,bTRAK-R;bB2 SUPER,bB2 HEAVY,bUTIL-TEC;rBAL-CORE,gGROUNDMECH,gTRAK-R;rB2 SUPER,bPROTO-ROLLER,bMECHA-DROID;dBAL-CORE,dGROUNDMECH,rTRAK-R;dB2 HEAVY,rB2 SUPER,bB2-RP;rUTIL-TEC,bBB9,gR7;bOPTI-STRK,gMECHA-DROID,gCYCLO-GRAV;gB2-RP,gBB9,dR7;dMECHA-DROID,rB2-RP,rR7;rMONO-WLKR,rCYCLO-GRAV,rOPTI-STRK;kGROUNDMECH,kAMP WALKER,kHAUL-R;kGUNRUNNER,kB2 SUPER,kSTRIKE-ORB;kMONO-WLKR,kB2-RP,kCYCLO-GRAV;kPROTO-ROLLER,kMECHA-DROID,bMO-TRAK;kOPTI-STRK,gDRFT-R,bTRI-TEK;gCYCLENS,dLEP,rMO-TRAK;dRIC-1200,rSNOW MOUSE,kLOADLIFTER;cOPTI-STRK,rIG,kKX;cR7,cBB9,kTRI-TEK;cMONO-WLKR,kCYCLENS,cIG;sTRAK-R,kCYCLO-GRAV,kTRI-TEK;cR6,cR2,kIG;sB2 HEAVY,cBB9,cRIC-1200;sAMP WALKER,sSTRIKE-ORB,cMO-TRAK;sB2-RP,sLEP,sLOADLIFTER;GBAL-CORE,GVECT-ARM,GNAV-EX;GGUNRUNNER,GOPTI-POD,GSEN-TRI;GGROUNDMECH,GB1 HEAVY,GR7;GPROTO-ROLLER,GB2-RP,GSNOW MOUSE;GKX,GCYCLENS,GDRFT-R;GLNG-SHOT,sPZ,cLUG-G;GUTIL-TEC,GORB-WALKER,sORB-XL;sTOR-Q,BPLNK,GRIC;GSCRP-R,BLO,BECG;BBB,PJO9-4MN,sAXI-POD;BR6,PAMP WALKER,GMO-TRO;PEGL,PMPH,BX-ONK;BBI-BIT,PR2,YKT;YHAUL-R,PSRV-O,PTDA;YSTRIKE-ORB,PSKM-MR,YLOADLIFTER;YB2 HEAVY,PLEP,YLOW-MO;YAX-L,YTRI-TEK,YMO-TRAK;YHV-EE,RMONO-WLKR,YIG;YSTRD-3,YTRAK-R,RB2 SUPER;YN-UL,RPZ,RRIC-1200',
+'bGONK,bMOUSE,bID10;gIMPERIAL,bROLL-R,b2BB;bVECT-ARM,bR4,gBDX EXPLORER;gB1 BATTLE,gB1 SECURITY,gR9;gR3,gBAL-CORE,gR4;dBDX EXPLORER,d2BB,bGUNRUNNER;dR5,dROLL-R,gR2;dB1 BATTLE,dR8,gB2 SUPER;rNAV-EX,gAMP WALKER,gSTRIKE-ORB;kIMPERIAL,bGROUNDMECH,bTRAK-R;bB2 SUPER,bB2 HEAVY,bUTIL-TEC;rBAL-CORE,gGROUNDMECH,gTRAK-R;gB2 HEAVY,gB2 SUPER,dR2;dGROUNDMECH,dTRAK-R,rUTIL-TEC;dB2 SUPER,dB2 HEAVY,bB2-RP;bBB9,gPROTO-ROLLER,gR7;bOPTI-STRK,gMECHA-DROID,gCYCLO-GRAV;gB2-RP,gBB9,dR7;dCYCLO-GRAV,dOPTI-STRK,rMECHA-DROID;rB2-RP,rR7,rBB9;kLO,kHAUL-R,kSTRIKE-ORB;kGUNRUNNER,kSEN-TRI,kR6;kB2-RP,kCYCLO-GRAV,kBB9;kMONO-WLKR,kOPTI-STRK,bMO-TRAK;kMECHA-DROID,bRIC,gTRI-TEK;gCYCLENS,dLEP,rSNOW MOUSE;dRIC-1200,rIG,kLOADLIFTER;cBB9,rRIC,kMO-TRAK;cMECHA-DROID,cOPTI-STRK,kIG;cR7,kLEP,cCYCLENS;sAMP WALKER,kOPTI-STRK,kSNOW MOUSE;cLO,cTRAK-R,kDRFT-R;sUTIL-TEC,cR7,cTRI-TEK;sLNG-SHOT,sHAUL-R,cIG;sMECHA-DROID,sRIC-1200,sMO-TRAK;GMOUSE,GROLL-R,GHOV-R;GR6,GR2,GBB;GLO,GTRAK-R,GMECHA-DROID;GOPTI-STRK,GCYCLO-GRAV,GRIC;GRIC-1200,GLEP,GLOADLIFTER;sOPTI-POD,cRO-TOR,GECG;sN-UL,GKT,GMPH;GORB-WALKER,sLOW-MO,BKX;BB1 HEAVY,BPZ,GLUG-G;sSCRP-R,BSEN-TRI,PGUNRUNNER;BLOM,POPTI-POD,GQIK-BIT;BARM-CORE,PJO9-4MN,PDRFT-R;YAMP WALKER,PMONO-WLKR,BAXI-POD;PLNG-SHOT,PORB-XL,YPLNK;YEGL,PTOR-Q,YSNOW MOUSE;PHAUL-R,YSRV-O,YCYCLENS;YSTRIKE-ORB,YX-ONK,YTRI-TEK;YBI-BIT,YUTIL-TEC,RB2 HEAVY;YMO-TRO,YMO-TRAK,RIG;RPROTO-ROLLER,YSKM-MR,RTDA',
+'bMOUSE,bGONK,bID10;bPIT,bEG-58,b2BB;bR3,bROLL-R,bR4;gEG-58,gB1 SECURITY,gR9;gGONK,gR5,gVECT-ARM;dEG-58,d2BB,bEGL;dR9,dR4,bKT;dNAV-EX,dB1 SECURITY,bMPH;dGONK,gEGL,gSTRIKE-ORB;bGROUNDMECH,bAMP WALKER,bTRAK-R;bHAUL-R,bB2 SUPER,bR2;rGONK,gGROUNDMECH,gTRAK-R;gKT,gMPH,bPROTO-ROLLER;gB2 SUPER,dEGL,bB2-RP;dKT,dMPH,bJO9-4MN;bPLNK,bBB9,gR7;rEGL,bMECHA-DROID,gJO9-4MN;rKT,rMPH,gPLNK;gPROTO-ROLLER,dJO9-4MN,dR7;rPLNK,rMECHA-DROID,rB2-RP;kGONK,kEGL,kHAUL-R;kKT,kGROUNDMECH,kR2;kMPH,kJO9-4MN,kBB9;kPROTO-ROLLER,kPLNK,bECG;kR7,bLOADLIFTER,bIG;gMO-TRAK,gECG,dDRFT-R;rSNOW MOUSE,rCYCLENS,kTRI-TEK;cEGL,cJO9-4MN,cBB9;cKT,cPLNK,kIG;cMPH,cB2-RP,cDRFT-R;kEG-58,sEGL,kSNOW MOUSE;cTRAK-R,kCYCLENS,cECG;sKT,cCYCLO-GRAV,cTRI-TEK;sHAUL-R,sMPH,cIG;sPLNK,sJO9-4MN,sECG;GGONK,GROLL-R,GEG-58;GEGL,GB2 SUPER,GR2;GKT,GMPH,GSNOW MOUSE;GJO9-4MN,GCYCLO-GRAV,GTRI-TEK;GPLNK,GECG,GDRFT-R;sBB,GB1 HEAVY,cMO-TRO;GHAUL-R,sAX-L,GTDA;GSEN-TRI,BOPTI-POD,sRIV-3T;GOPT-AR,BUTIL-TEC,BRIC-1200;BR6,sSKM-MR,PKX;PORB-WALKER,GTOR-Q,BRIC;PLNG-SHOT,BHV-EE,PLOADLIFTER;BARM-CORE,YLO,PLEP;PGUNRUNNER,YB2 HEAVY,PQIK-BIT;YLOM,PFUS-3,YOPTI-STRK;PBB,YAMP WALKER,YLUG-G;YSTRIKE-ORB,YAXI-POD,YMO-TRAK;YSCRP-R,RMECHA-DROID,YCYCLENS;YTRAK-R,YORB-XL,RIG;YRO-TOR,RPZ,RMONO-WLKR'
+].map(p=>p.split(';').map(r=>r.split(',')));
+const srb=()=>{const p=+S.sp||0,n=+S.rv||0,row=PATHS[p][n];$('sp').value=p;$('rn').textContent=row?'Next: Rebirth '+(n+1):'All 55 rebirths done';
+const r=rate(),c=row?COST[n]:'';$('rc').textContent=row?`Costs ${c} credits.`+(r>0?` About ${dur(parse(c.replace('Qt','Qi').replace(/Q$/,'Qa'))/r)} of income from zero.`:''):'';
+$('rd').innerHTML=(row||[]).map((x,i)=>{const nm=x.slice(1),k=p+'-'+n+'-'+i,later=PATHS[p].findIndex((y,j)=>j>n&&y.some(z=>z.slice(1)===nm));return`<div class="li"><label class="ck"><input type="checkbox" id="g${i}" data-k="${k}"${S.got?.[k]?' checked':''}><span><b>${TN[x[0]]} ${nm}</b><br><span class="dim">${later<0?'Not needed again on this path':'Needed again at Rebirth '+(later+1)+' ('+TN[PATHS[p][later].find(z=>z.slice(1)===nm)[0]]+')'}</span></span></label></div>`}).join('');
+$('rr').textContent=n<12?'Super Rebirth opens at Rebirth 12.':`Super Rebirth now pays ${int(pay(n))} crystals, +${int(pay(n)*2)}% credits and +${int(pay(n)*10)}% XP.`};
+$('sp').innerHTML=[1,2,3,4,5,6].map((n,i)=>`<option value="${i}">Path ${n}</option>`).join('');
+$('sp').onchange=e=>{S.sp=+e.target.value;save();all()};
+$('rd').onchange=e=>{S.got={...S.got,[e.target.dataset.k]:e.target.checked};save()};
+$('done').onclick=()=>{S.rv=Math.min(55,(+S.rv||0)+1);save();all()};
+$('back').onclick=()=>{S.rv=Math.max(0,(+S.rv||0)-1);save();all()};
+$('newrun').onclick=()=>{const o=[S.rv,S.sp,S.got];S.rv=0;S.sp=((+S.sp||0)+1)%6;S.got={};save();all();undo('New run on Path '+(S.sp+1),()=>[S.rv,S.sp,S.got]=o)};
+const all=()=>{srb();shop();S.from=Math.min(S.from,S.to-1);for(const[i,k]of[['mu','mult'],['rv','rv'],['sr','sr'],['hm','hm'],['gh','have'],['gn','need'],['a','from'],['b','to'],['ng','ng']])if(document.activeElement!==$(i))$(i).value=S[k];if(S.tm)$('c0').value=S.tm.t;$('inc').checked=S.inc;top();list();reads();clock();ntop();bars();runs()};
+let ut;const undo=(t,f)=>{$('ut').textContent=t;$('un').hidden=false;$('ub').onclick=()=>{f();$('un').hidden=true;save();all()};clearTimeout(ut);ut=setTimeout(()=>$('un').hidden=true,7000)};
+const cut=(k,i,t)=>{const[x]=S[k].splice(i,1);save();all();undo(t,()=>S[k].splice(i,0,x))};
+const pick=()=>{const v=$('d').value,x=v==='x',i=v.startsWith('i:');document.querySelectorAll('.cu').forEach(e=>e.hidden=!x);$('tl').hidden=x||i;$('pl').hidden=!i;if(i)$('pc').value=/R2-D2|C-3PO/.test(v)?25:15;const n=i?v.slice(2):v,k=AREA.indexOf(DB[n]?.c);$('psl').hidden=!isP({n,k:i?'i':''});if(k>=0)$('ar').value=k;note('')};
+$('d').onchange=pick;
+$('add').onsubmit=e=>{e.preventDefault();const v=$('d').value,q=Math.min(99,Math.max(1,parseInt($('q').value)||1)),m=$('mt').checked;let o;$('d').setCustomValidity('');$('cp').setCustomValidity('');
+ if(!v){$('d').focus();return}
+ if(v==='x'){const b=parse($('cp').value);if(!(b>0)){$('cp').focus();return}o={k:'x',n:$('cn').value.trim()||'Another droid',b,q,m}}
+ else if(v.startsWith('i:'))o={k:'i',n:v.slice(2),p:+$('pc').value,q,m};else o={n:v,t:+$('t').value,q,m};
+ o.ar=+$('ar').value;o.sl=isP(o)?$('sl').value:'m';const f=room(o.ar,o.sl);if(q>f){note(f>0?`Only ${f} open there.`:'That slot is full.');return}note('');const s=S.droids.find(d=>!o.k&&!d.k&&d.n===o.n&&d.t===o.t&&d.m===o.m&&ar(d)===o.ar&&sl(d)===o.sl);s?s.q+=q:S.droids.push(o);$('q').value=1;$('cn').value=$('cp').value='';save();all()};
+$('list').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.li').dataset.i,d=S.droids[i],a=b.dataset.a;if(a==='x')return cut('droids',i,d.n+' removed');if(a==='+'){room(ar(d),sl(d))>0?d.q++:note('That area is full.')}if(a==='-')d.q=Math.max(1,d.q-1);if(a==='m')d.m=!d.m;save();all();$('list').querySelector(`[data-i="${i}"] [data-a="${a}"]`)?.focus()};
+$('list').onchange=e=>{if(e.target.dataset.a==='p'){const d=S.droids[+e.target.closest('.li').dataset.i],[a,s]=e.target.value.split(':');if(room(+a,s,d)<d.q)note('That slot is full.');else{d.ar=+a;d.sl=s;save()}all();return}if(e.target.dataset.a==='t'){S.droids[+e.target.closest('.li').dataset.i].t=+e.target.value;save();all()}};
+$('mu').oninput=e=>{S.mult=e.target.value;save();top();list()};$('rv').onchange=e=>{S.rv=+e.target.value;save();top();list();srb()};$('sr').oninput=e=>{S.sr=e.target.value;save();top();list()};$('hm').oninput=e=>{S.hm=e.target.value;save();top();list()};$('gh').oninput=e=>{S.have=e.target.value;save();top()};$('gn').oninput=e=>{S.need=e.target.value;save();top()};$('ng').oninput=e=>{S.ng=e.target.value;save();ntop()};
+$('tb').onclick=()=>{$('te').textContent='';const T=S.tm;if(!T){const v=parse($('c0').value);if(isNaN(v)){$('te').textContent='Enter your credits first, like 1.25B.';return}S.tm={t:$('c0').value,s:Date.now(),e:0}}
+ else if(!T.e)T.e=Date.now();else{const g=parse($('c1').value)-parse(T.t),s=(T.e-T.s)/1000;if(!(g>0)){$('te').textContent='The stop amount needs to be higher than the start amount.';return}S.reads.unshift({d:Date.now(),r:g/s});S.reads.length=Math.min(S.reads.length,20);S.tm=null;$('c0').value=$('c1').value=''}
+ save();all();if(S.tm?.e)$('c1').focus()};
+$('tx').onclick=()=>{S.tm=null;$('te').textContent='';save();all()};
+$('reads').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='mm'){const s=calc().sum,o=S.mult;if(s>0){S.mult=String(+(S.reads[0].r/s/auto()).toPrecision(4));save();all();undo('Multiplier set to '+S.mult,()=>S.mult=o)}}else cut('reads',+b.dataset.d,'Reading removed')};
+$('a').onchange=e=>{S.from=+e.target.value;if(S.to<=S.from)S.to=S.from+1;save();all()};$('b').onchange=e=>{S.to=+e.target.value;if(S.from>=S.to)S.from=S.to-1;save();all()};$('inc').onchange=e=>{S.inc=e.target.checked;save();all()};
+$('ed').onclick=()=>{edit=!edit;bars()};$('rs').onclick=()=>{const o=S.steps;S.steps={};save();all();undo('Amounts reset',()=>S.steps=o)};
+$('bars').oninput=e=>{const i=+e.target.dataset.s,v=parse(e.target.value);if(!i||isNaN(v))return;v===STEP[i]?delete S.steps[i]:S.steps[i]=v;save();ntop();let s=0;for(let k=S.from+1;k<=S.to;k++){s+=val(k);$('r'+k).textContent=int(s)}$('rs').hidden=!Object.keys(S.steps).length};
+$('ra').onsubmit=e=>{e.preventDefault();const l=+$('rl').value,h=(+$('rh').value||0)+(+$('rm').value||0)/60;S.runs.unshift({l,h,c:steps(20,l)+pay(l)+(+$('rx').value||0),d:Date.now()});$('rh').value=$('rm').value=$('rx').value='';save();all()};
+$('runs').onclick=e=>{const b=e.target.closest('[data-r]');if(b)cut('runs',+b.dataset.r,'Run removed')};
+const view=()=>{const v=['#nova','#shop','#rebirth'].includes(location.hash)?location.hash.slice(1):'credits';document.body.dataset.v=v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+addEventListener('hashchange',()=>{view();scrollTo(0,0)});view();all();setInterval(()=>S.tm&&!S.tm.e&&clock(),500);
+let open=false;const ready=t=>{open=true;$('m').inert=false;say(t)};
+const wait=setTimeout(()=>ready('Saving on this device only.'),10000);
+(async()=>{try{const[db,us]=await Promise.all([window.claude?.use?.('db'),window.claude?.use?.('user')]);const id=await us?.id?.();if(!db||!id)throw 0;const r=db.doc('data/users/'+id+'/tracker');
+ let first=true;r.onSnapshot(s=>{if(s.metadata?.fromCache)return;const o=s.exists?s.data():null;
+  if(first){first=false;ref=r;clearTimeout(wait);if(o&&(o.t||0)>=S.t)S={...base(),...JSON.parse(JSON.stringify(o))};else if(S.t)push();ready('Saves automatically.');all()}
+  else if(o&&o.t>S.t){S={...base(),...JSON.parse(JSON.stringify(o))};all()}},()=>{if(!open){clearTimeout(wait);ready('Saving on this device only.')}})
+ }catch{clearTimeout(wait);ready('Saving on this device only.')}})();
+}</script></body></html>
