@@ -47,22 +47,32 @@ body[data-v=shop]{--field:#6a4a0c;--acc:#ffd24a;--key:#ffd24a}
 body[data-v=rebirth]{--field:#1d5a2c;--acc:#6dff8e;--key:#6dff8e}
 nav a{display:flex;align-items:center;justify-content:center;gap:8px}
 nav a::before{content:'';width:18px;height:18px;flex:none;background:currentColor;-webkit-mask:var(--i) center/contain no-repeat;mask:var(--i) center/contain no-repeat}
+nav{position:fixed;top:0;left:0;right:0;z-index:6;margin:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:calc(6px + env(safe-area-inset-top,0px)) max(8px,calc(50% - 472px)) 6px;background:#0b1024f5;border-bottom:1px solid #31416e}
+nav a{flex-direction:column;gap:3px;padding:6px 2px;font-size:12px;line-height:1.2;color:#b8c4e0;background:none;border-bottom:3px solid transparent}
+nav a[aria-current=page]{background:#ffffff14;color:#fff;border-bottom-color:var(--acc)}
+nav a::before{width:22px;height:22px}
+nav a[href='#credits']{order:1}nav a[href='#rebirth']{order:2}nav a[href='#nova']{order:3}nav a[href='#shop']{order:4}
+header{padding-top:calc(88px + env(safe-area-inset-top,0px))}
+header h1{margin-bottom:14px;font-size:18px;color:#cfd8ef}
 nav a[href='#credits']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M12 1l10 6v10l-10 6-10-6V7zM12 7a5 5 0 100 10 5 5 0 000-10z'/%3E%3C/svg%3E")}
 nav a[href='#nova']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 3h10l5 7-10 12L2 10z'/%3E%3C/svg%3E")}
 nav a[href='#shop']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 4h20v5H2zM4 11h16v10H4zM9 13v3h6v-3z'/%3E%3C/svg%3E")}
 nav a[href='#rebirth']{--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 3a9 9 0 019 9h-4a5 5 0 00-8-4l3 3H3V2l3 3a9 9 0 016-2zM3 13h4a5 5 0 008 3l-3-3h9v9l-3-3A9 9 0 013 13z'/%3E%3C/svg%3E")}
 </style>
 <header><div class="w"><h1>Droid credit tracker</h1>
-<nav aria-label="Views"><a href="#credits">Credits</a><a href="#nova">Nova Crystals</a><a href="#shop">Nova Shop</a><a href="#rebirth">Super Rebirth</a></nav>
+<nav aria-label="Views"><a href="#credits">Credits</a><a href="#nova">Nova Crystals</a><a href="#shop">Nova Shop</a><a href="#rebirth">Super Rebirth</a><a href="#rep">Reputation</a></nav>
 <div class="cr"><div class="num big"><span id="ps">0</span><small>per second</small></div>
 <div class="two"><div><div class="num" id="pm">0</div>per minute</div><div><div class="num" id="ph">0</div>per hour</div></div><p id="src"></p></div>
 <div class="nv"><div class="num big"><span id="nt">0</span><small>crystals</small></div>
 <div class="two"><div><div class="num" id="na">0</div>from rebirths</div><div><div class="num" id="nb">0</div>Super Rebirth payout</div></div><p id="nsrc"></p></div>
 <div class="sh"><div class="num" id="nx" style="font-size:32px"></div><p id="nl"></p></div>
 <div class="rb"><div class="num" id="rn" style="font-size:32px"></div><p id="rc"></p></div>
+<div class="rp"><div class="num" id="pl1" style="font-size:32px"></div><p id="pl2"></p></div>
 <div id="sv" role="status">Loading your saved tracker…</div></div></header>
 <style>
-body[data-v=credits] :is(.nv,.sh,.rb),body[data-v=nova] :is(.cr,.sh,.rb),body[data-v=shop] :is(.cr,.nv,.rb),body[data-v=rebirth] :is(.cr,.nv,.sh){display:none}
+body[data-v=credits] :is(.nv,.sh,.rb,.rp),body[data-v=nova] :is(.cr,.sh,.rb,.rp),body[data-v=shop] :is(.cr,.nv,.rb,.rp),body[data-v=rebirth] :is(.cr,.nv,.sh,.rp),body[data-v=rep] :is(.cr,.nv,.sh,.rb){display:none}
+body[data-v=rep]{--field:#6a1520;--acc:#ff7b7b;--key:#ff8a8a}
+nav a[href='#rep']{order:5;--i:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2l3 7h7l-6 4.500 2.500 8-6.500-5-6.500 5L8 13.500 2 9h7z'/%3E%3C/svg%3E")}
 .li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
 .li b{font-size:17px}.li .num{font-size:20px;font-weight:700;color:var(--key);text-align:right}
 .ctl{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ctl button{padding-inline:12px;min-width:44px}.ctl select{width:auto;flex:1 1 105px}.ctl .q{min-width:24px;text-align:center;font-weight:600}
@@ -101,6 +111,9 @@ body[data-v=credits] :is(.nv,.sh,.rb),body[data-v=nova] :is(.cr,.sh,.rb),body[da
 </div>
 <div class="sh"><section><h2>Suggested path</h2><p class="dim">Work from the top down and tick what you own. This order favours more crystals first, then base income. Combat and mining upgrades are left out. Prices come from community guides, so check the shop.</p><label>Your Credits upgrade level<select id="cl"></select></label><div id="path"></div></section></div>
 <div class="rb"><section><h2>Your Super Rebirth run</h2><div class="f"><label>Path<select id="sp"></select></label></div><p class="dim">Your level is the same one used on the Credits tab.</p><div id="rd"></div><div class="row"><button class="go" id="done">Rebirth done</button><button id="back">Go back one</button><button id="newrun">I Super Rebirthed</button></div><p id="rr"></p></section></div>
+<div class="rp"><section><h2>Your reputation</h2><div class="f"><label>Level<select id="pv"></select></label><label>XP into this level<input id="px" inputmode="numeric" placeholder="0"></label><label>XP needed for next level<input id="pn" inputmode="numeric" placeholder="From the game"></label><label>Tokens you have<input id="pt" inputmode="numeric" placeholder="0"></label></div></section>
+<section><h2>Log a contract</h2><div class="f"><label class="wide">Contract<select id="pc2"></select></label><label>XP earned<input id="cx" inputmode="numeric"></label><label>Tokens earned<input id="ct" inputmode="numeric"></label><button class="go wide" id="cl2">Add contract</button></div><p class="dim">Listed rewards are for Level 1 with Neutral Standing. Change the numbers to match what you were paid.</p></section>
+<section><h2>Reward Shop unlocks</h2><p class="dim">Tick what you have bought or maxed out.</p><div id="pu"></div></section></div>
 <section class="dim"><p>Droid rates and crystal amounts come from community guides checked against game version 1.43 (December 2026), not from the game’s makers. Lower tiers are worked out from each droid’s Kyber rate. Scourge droids include a Hive Mind bonus you can adjust. Scourge Prime’s Hive Mind bonus for other droids isn’t counted. This is an unofficial fan tool and doesn’t connect to your game account.</p></section>
 </main>
 <style>#un{position:fixed;inset:auto 16px 16px;max-width:480px;margin:auto;background:#132022;color:#fff;border:1px solid #fff5;border-radius:6px;padding:8px 8px 8px 16px;display:flex;justify-content:space-between;align-items:center;z-index:5}#un button{background:var(--acc);color:#1b1208}</style>
@@ -199,7 +212,21 @@ $('rd').onchange=e=>{S.got={...S.got,[e.target.dataset.k]:e.target.checked};save
 $('done').onclick=()=>{S.rv=Math.min(55,(+S.rv||0)+1);save();all()};
 $('back').onclick=()=>{S.rv=Math.max(0,(+S.rv||0)-1);save();all()};
 $('newrun').onclick=()=>{const o=[S.rv,S.sp,S.got];S.rv=0;S.sp=((+S.sp||0)+1)%6;S.got={};save();all();undo('New run on Path '+(S.sp+1),()=>[S.rv,S.sp,S.got]=o)};
-const all=()=>{srb();shop();S.from=Math.min(S.from,S.to-1);for(const[i,k]of[['mu','mult'],['rv','rv'],['sr','sr'],['hm','hm'],['gh','have'],['gn','need'],['a','from'],['b','to'],['ng','ng']])if(document.activeElement!==$(i))$(i).value=S[k];if(S.tm)$('c0').value=S.tm.t;$('inc').checked=S.inc;top();list();reads();clock();ntop();bars();runs()};
+const JOBS=[['High Roller: place 8 blueprints',30,48],['The Scavenger: open 20 World Crates',70,112],['The Regular: 5 Cantina Requests',120,192],['Astromech Contractor: 6 missions',200,320],['Credit Launderer: collect 2.50M',260,480],['Another contract','','']];
+const UN=[[1,'Brass Pickaxe','+2 pickaxe levels per step, first 310 tokens'],[1,'Cantina Cut','+10% request rewards per step, first 380'],[1,'Cheaper Chips','-4% chip costs per step, first 750'],[10,'Feelin’ Lucky','Better Lucky Pit odds'],[10,'More Nova Crates','+1 crate a day per step'],[10,'Contract Cancel','Cancel a contract'],[10,'Syndicate Elite paint','Cosmetic'],[20,'Special Contracts','Rare contracts can appear'],[20,'Contract Specialist','Chance of double tokens'],[20,'Rush Token','Finishes an Astromech mission'],[20,'Syndicate Crit Effect','Cosmetic'],[30,'Second Chances','Extra Lucky Pit attempts'],[30,'Credit Boost','2x credits for 30 minutes'],[30,'Rebirth Blueprint','A droid your next rebirth needs'],[30,'Syndicate Leader paint','Cosmetic'],[40,'Boss B9','Iconic droid, at the Underboss rank'],[40,'Crafting Boost','2x crafting for 15 minutes'],[50,'Syndicate High Command paint','Cosmetic']];
+const pnum=v=>{const n=parse(String(v??''));return n>0?n:0};
+const rep=()=>{const L=+S.pv||1,x=pnum(S.px),need=pnum(S.pn)||(L===1?170:0),nx=UN.find(u=>u[0]>L);for(const[i,k]of[['px','px'],['pn','pn'],['pt','pt']])if(document.activeElement!==$(i))$(i).value=S[k]??'';$('pv').value=L;
+$('pl1').textContent='Level '+L+(L>=40?' Underboss':L===1?' Outsider':'');
+$('pl2').textContent=(L>=50?'Max level reached.':need?`${int(Math.max(0,need-x))} XP to Level ${L+1}.`:'Enter the XP needed from your Reputation panel.')+(nx?` Next unlocks at Level ${nx[0]}.`:'');
+$('pu').innerHTML=UN.map((u,i)=>`<div class="li"><label class="ck"><input type="checkbox" id="u${i}" data-u="${u[1]}"${S.un?.[u[1]]?' checked':''}${u[0]>L?' disabled':''}><span><b>${u[1]}</b><br><span class="dim">${u[2]}</span></span></label><div class="num">${u[0]>L?'Lv '+u[0]:'Open'}</div></div>`).join('')};
+$('pv').innerHTML=Array.from({length:50},(x,i)=>`<option value="${i+1}">Level ${i+1}</option>`).join('');
+$('pc2').innerHTML=JOBS.map((j,i)=>`<option value="${i}">${j[0]}</option>`).join('');
+$('pc2').onchange=()=>{const j=JOBS[+$('pc2').value];$('cx').value=j[1];$('ct').value=j[2]};$('pc2').onchange();
+$('pv').onchange=e=>{S.pv=+e.target.value;S.px=S.pn='';save();rep()};
+for(const k of['px','pn','pt'])$(k).onchange=e=>{S[k]=e.target.value;save();rep()};
+$('pu').onchange=e=>{S.un={...S.un,[e.target.dataset.u]:e.target.checked};save()};
+$('cl2').onclick=()=>{const g=pnum($('cx').value),t=pnum($('ct').value);if(!g&&!t)return;const o=[S.pv,S.px,S.pn,S.pt];let L=+S.pv||1,x=pnum(S.px)+g,need=pnum(S.pn)||(L===1?170:0);if(need&&x>=need&&L<50){x-=need;L++;S.pn=''}S.pv=L;S.px=x;S.pt=pnum(S.pt)+t;save();rep();undo('Contract added',()=>[S.pv,S.px,S.pn,S.pt]=o)};
+const all=()=>{rep();srb();shop();S.from=Math.min(S.from,S.to-1);for(const[i,k]of[['mu','mult'],['rv','rv'],['sr','sr'],['hm','hm'],['gh','have'],['gn','need'],['a','from'],['b','to'],['ng','ng']])if(document.activeElement!==$(i))$(i).value=S[k];if(S.tm)$('c0').value=S.tm.t;$('inc').checked=S.inc;top();list();reads();clock();ntop();bars();runs()};
 let ut;const undo=(t,f)=>{$('ut').textContent=t;$('un').hidden=false;$('ub').onclick=()=>{f();$('un').hidden=true;save();all()};clearTimeout(ut);ut=setTimeout(()=>$('un').hidden=true,7000)};
 const cut=(k,i,t)=>{const[x]=S[k].splice(i,1);save();all();undo(t,()=>S[k].splice(i,0,x))};
 const pick=()=>{const v=$('d').value,x=v==='x',i=v.startsWith('i:');document.querySelectorAll('.cu').forEach(e=>e.hidden=!x);$('tl').hidden=x||i;$('pl').hidden=!i;if(i)$('pc').value=/R2-D2|C-3PO/.test(v)?25:15;const n=i?v.slice(2):v,k=AREA.indexOf(DB[n]?.c);$('psl').hidden=!isP({n,k:i?'i':''});if(k>=0)$('ar').value=k;note('')};
@@ -222,7 +249,7 @@ $('ed').onclick=()=>{edit=!edit;bars()};$('rs').onclick=()=>{const o=S.steps;S.s
 $('bars').oninput=e=>{const i=+e.target.dataset.s,v=parse(e.target.value);if(!i||isNaN(v))return;v===STEP[i]?delete S.steps[i]:S.steps[i]=v;save();ntop();let s=0;for(let k=S.from+1;k<=S.to;k++){s+=val(k);$('r'+k).textContent=int(s)}$('rs').hidden=!Object.keys(S.steps).length};
 $('ra').onsubmit=e=>{e.preventDefault();const l=+$('rl').value,h=(+$('rh').value||0)+(+$('rm').value||0)/60;S.runs.unshift({l,h,c:steps(20,l)+pay(l)+(+$('rx').value||0),d:Date.now()});$('rh').value=$('rm').value=$('rx').value='';save();all()};
 $('runs').onclick=e=>{const b=e.target.closest('[data-r]');if(b)cut('runs',+b.dataset.r,'Run removed')};
-const view=()=>{const v=['#nova','#shop','#rebirth'].includes(location.hash)?location.hash.slice(1):'credits';document.body.dataset.v=v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
+const view=()=>{const v=['#nova','#shop','#rebirth','#rep'].includes(location.hash)?location.hash.slice(1):'credits';document.body.dataset.v=v;document.querySelectorAll('nav a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))};
 addEventListener('hashchange',()=>{view();scrollTo(0,0)});view();all();setInterval(()=>S.tm&&!S.tm.e&&clock(),500);
 let open=false;const ready=t=>{open=true;$('m').inert=false;say(t)};
 const wait=setTimeout(()=>ready('Saving on this device only.'),10000);
